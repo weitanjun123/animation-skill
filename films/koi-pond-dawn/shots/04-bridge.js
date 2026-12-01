@@ -3,8 +3,8 @@ const HZ = 1150; // horizon / water line
 
 const CLOUDS = [
   { y: 560, x0: 120, w: 520, h: 46, v: 9, front: false },
-  { y: 760, x0: 700, w: 640, h: 52, v: -7, front: true },
-  { y: 880, x0: -80, w: 460, h: 40, v: 12, front: true },
+  { y: 850, x0: 700, w: 640, h: 52, v: -7, front: true },
+  { y: 960, x0: -80, w: 460, h: 40, v: 12, front: true },
   { y: 430, x0: 820, w: 380, h: 36, v: -5, front: false },
 ];
 const PETALS = (() => { const R = rng(101); return Array.from({ length: 70 }, () => ({ x0: R() * 1300 - 110, y0: R() * 2200, v: 60 + R() * 90, dx: -15 - R() * 25, s: 9 + R() * 9, ph: R() * TAU, spin: 1 + R() * 2.5 })); })();

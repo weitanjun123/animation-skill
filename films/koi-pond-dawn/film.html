@@ -29,8 +29,8 @@ function clipFrame() { ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); }
 
 function drawPond(t) {
   const push = ease(smooth(4.0, 8.2, t));
-  const pull = ease(smooth(8.8, 12.8, t));
-  const Su = (1 + 0.012 * t) * lerp(1, 2.05, push) * lerp(1, 0.68, pull);
+  const pull = ease(smooth(8.5, 11.8, t));
+  const Su = (1 + 0.012 * t) * lerp(1, 2.05, push) * lerp(1, 0.64, pull);
   const rot = 0.015 * Math.sin(t * 0.3) + 0.32 * push - 0.12 * pull;
   const px = 16 * Math.sin(t * 0.37), py = 12 * Math.sin(t * 0.29 + 1);
 

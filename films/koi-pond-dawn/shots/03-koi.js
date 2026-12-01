@@ -3,7 +3,7 @@
 
 const ORBIT_W = 0.75; // rad per second
 const ORBIT_T0 = 9.0;
-const K1_THETA = Math.atan2(-60, -10); // where koi 1 is when the circle starts
+const K1_THETA = Math.atan2(-60, -80); // where koi 1 is when the circle starts
 
 function bez(p0, p1, p2, p3, u) {
   const v = 1 - u;
@@ -12,7 +12,7 @@ function bez(p0, p1, p2, p3, u) {
 }
 function orbitPos(i, t) {
   const th = K1_THETA + (i * TAU) / 3 + ORBIT_W * (t - ORBIT_T0);
-  const r = lerp(200, 190, smooth(9, 14, t)) * (1 + 0.04 * Math.sin(t * 1.3 + i));
+  const r = lerp(165, 175, smooth(9, 14, t)) * (1 + 0.04 * Math.sin(t * 1.3 + i));
   return [Math.cos(th) * r, Math.sin(th) * r * 1.05];
 }
 function koi1Path(t) {
@@ -21,7 +21,7 @@ function koi1Path(t) {
     return [lerp(-430, 80, u) + 70 * Math.sin(u * Math.PI), lerp(560, 140, u) - 30 * Math.sin(u * Math.PI)];
   }
   const u = clamp((t - 4) / 5); // linear, so the koi never stops at the joins
-  const p = bez([80, 140], [180, 20], [120, -170], [-10, -60], u);
+  const p = bez([80, 140], [120, 20], [40, -170], [-80, -60], u);
   return p;
 }
 function koiPos(i, t) {
@@ -49,7 +49,7 @@ function koiState(i, t) {
   let ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const speed = Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.12;
   // koi 1 rises toward the camera in shot 2: it grows
-  const rise = i === 0 ? lerp(1.6, 1.15, ease(smooth(4.2, 8.4, t))) : 1.12;
+  const rise = i === 0 ? lerp(1.6, 1.05, ease(smooth(4.2, 8.4, t))) : 1.12;
   return { x: p[0], y: p[1], ang, rise, speed };
 }
 const KOI_DEF = [
