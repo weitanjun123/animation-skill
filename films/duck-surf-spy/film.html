@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>DuckTrader duck surfs the SPY wave</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="timeline.js"></script>
+<script src="data.js"></script>
+<script src="assets/embed.js"></script>
+<script src="shots/common.js"></script>
+<script src="shots/01-wave.js"></script>
+<script src="shots/02-type.js"></script>
+<script src="shots/03-lesson-end.js"></script>
+<script>
+// Dispatcher: shots 1-3 live on the chart; a whip pan up (b24.6) brings in the lesson + end card.
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+function whip(t) {
+  const u = clamp((t - B(24.6)) / 0.45), v = clamp((t - B(24.6) - 0.45) / 0.5);
+  let s = H * ease(u) + 70 * Math.sin(Math.PI * v) * (1 - v);
+  if (t < B(24.6)) s -= 50 * Math.sin(Math.PI * clamp((t - B(23.9)) / 0.33)); // anticipation
+  return s;
+}
+const STREAKS = (() => { const R = rng(31); return Array.from({ length: 50 }, () => ({ x: R() * W, y: R() * H, w: 2 + R() * 4 })); })();
+
+function draw(f) {
+  const t = f / FILM.fps;
+  const k = canvas.width / W;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+
+  const s = whip(t);
+  if (s < H - 1) {
+    ctx.save(); ctx.translate(0, s); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    drawWaveScene(ctx, t); drawWaveType(ctx, t);
+    ctx.restore();
+  }
+  if (s > 0) {
+    ctx.save(); ctx.translate(0, s - H); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    drawLessonScene(ctx, t);
+    ctx.restore();
+  }
+  const vel = Math.abs(whip(t + 1 / 60) - whip(t - 1 / 60)) * 30, sa = clamp(vel / 7000);
+  if (sa > 0.02) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const q of STREAKS) {
+      const len = 200 + vel * 0.05, y = mod(q.y + s * 1.4, H + len) - len;
+      const g = ctx.createLinearGradient(0, y, 0, y + len);
+      g.addColorStop(0, hexA(C.goldHi, 0)); g.addColorStop(0.5, hexA(C.goldHi, 0.45 * sa)); g.addColorStop(1, hexA(C.goldHi, 0));
+      ctx.fillStyle = g; ctx.fillRect(q.x, y, q.w, len);
+    }
+    ctx.restore();
+  }
+  // impact flash on the big hits
+  for (const hb of [0, 12, 18, 28]) {
+    const d = t - B(hb);
+    if (d >= 0 && d < 0.25) { ctx.fillStyle = hexA(hb === 18 ? C.red : C.goldHi, 0.22 * (1 - d / 0.25)); ctx.fillRect(0, 0, W, H); }
+  }
+  grain(ctx, canvas);
+}
+
+window.seek = async (f) => { await window.ready; draw(f); };
+
+function resize() { canvas.width = window.innerWidth & ~1; canvas.height = window.innerHeight & ~1; }
+resize();
+window.addEventListener('resize', () => { resize(); window.ready.then(() => draw(0)); });
+if (!location.search.includes('render=1')) {
+  let f = 0;
+  window.ready.then(() => { const loop = () => { draw(f); f = (f + 1) % FILM.frames; requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+} else {
+  window.ready.then(() => draw(0));
+}
+</script>
+</body>
+</html>
