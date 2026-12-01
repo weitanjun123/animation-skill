@@ -133,10 +133,11 @@ match the picture.
 Commit `films/<slug>/` and push to `main`. The push starts **Render film** for the films that changed. It:
 renders `audio.html` to WAV, renders `film.html` to MP4 with that sound (H.264, yuv420p, AAC, faststart),
 makes a contact sheet, publishes the MP4 as release `film-<slug>`, and commits the sheet to
-`films/<slug>/out/sheet.png`. A render takes about 3 to 6 minutes.
+`films/<slug>/out/sheet.png`. A short film takes about 1 to 6 minutes.
 
 Wait for it: poll with `git fetch origin main` every 30 s, until a commit that touches
 `films/<slug>/out/sheet.png` appears after your push, for up to 15 minutes. Then `git pull`.
+Run status is also readable with `gh run list -R weitanjun123/animation-skill` (REST works; GraphQL commands like `gh release view` may be blocked, so use `gh api repos/weitanjun123/animation-skill/...`).
 If nothing comes, give the user the run page https://github.com/weitanjun123/animation-skill/actions
 and ask them to paste the error. Usual causes: a script error in the page (then `window.FILM` and `seek`
 are never defined), or a `.js` path that is wrong.
