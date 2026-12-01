@@ -1,0 +1,149 @@
+name: Render film
+
+# Renders films/<name>/film.html (+ audio.html if present) to MP4 on GitHub's machine.
+# Nothing needs installing on your own computer.
+#
+# Runs when:
+#   - you push changes under films/<name>/  (renders only the films that changed)
+#   - you start it by hand: Actions > Render film > Run workflow, type the film name
+#
+# Output per film:
+#   - MP4 as a public release asset (fixed link, overwritten each render):
+#       https://github.com/<owner>/<repo>/releases/download/film-<name>/<name>.mp4
+#   - contact sheet committed back to films/<name>/out/sheet.png (so Claude can git pull and look at it)
+#   - everything also attached to the workflow run as an artifact
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'films/**'
+      - '!films/*/out/**'
+  workflow_dispatch:
+    inputs:
+      film:
+        description: 'Film folder name under films/ (e.g. smoke). Leave empty to render all.'
+        required: false
+        default: 'smoke'
+      size:
+        description: 'full (from FILM) or test (half size)'
+        required: false
+        default: 'full'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pick films to render
+        id: pick
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ -n "${{ github.event.inputs.film }}" ]; then
+              films="${{ github.event.inputs.film }}"
+            else
+              films=$(ls -d films/*/ | xargs -n1 basename | tr '\n' ' ')
+            fi
+          else
+            before="${{ github.event.before }}"
+            if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+              films=$(ls -d films/*/ | xargs -n1 basename | tr '\n' ' ')
+            else
+              films=$(git diff --name-only "$before" "${{ github.sha }}" -- films/ \
+                | grep -v '^films/[^/]*/out/' | cut -d/ -f2 | sort -u | tr '\n' ' ' || true)
+            fi
+          fi
+          keep=""
+          for f in $films; do
+            if [ -f "films/$f/film.html" ]; then keep="$keep $f"; else echo "skip $f (no film.html)"; fi
+          done
+          echo "films=$(echo $keep | xargs)" >> "$GITHUB_OUTPUT"
+          echo "Films to render: $keep"
+
+      - uses: actions/setup-node@v4
+        if: steps.pick.outputs.films != ''
+        with:
+          node-version: '22'
+
+      - name: Install ffmpeg, Playwright and Chromium
+        if: steps.pick.outputs.films != ''
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          cd scripts
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Render
+        if: steps.pick.outputs.films != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd scripts
+          size=""
+          if [ "${{ github.event.inputs.size }}" = "test" ]; then size="--width 540 --height 960"; fi
+          for f in ${{ steps.pick.outputs.films }}; do
+            dir="../films/$f"
+            mkdir -p "$dir/out"
+            echo "::group::$f"
+            audio=""
+            if [ -f "$dir/audio.html" ]; then
+              node render.mjs audio "$dir/audio.html" --out "$dir/out/music.wav"
+              audio="--audio $dir/out/music.wav"
+            fi
+            node render.mjs video "$dir/film.html" $size $audio --out "/tmp/render/$f.mp4"
+            node sheet.mjs "/tmp/render/$f.mp4" --every 0.5 --out "$dir/out/sheet.png"
+            rm -f "$dir/out/music.wav"
+            echo "::endgroup::"
+          done
+
+      - name: Publish MP4 as release asset
+        if: steps.pick.outputs.films != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for f in ${{ steps.pick.outputs.films }}; do
+            tag="film-$f"
+            gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
+            gh release create "$tag" "/tmp/render/$f.mp4" "films/$f/out/sheet.png" \
+              --title "$f" --notes "Rendered from films/$f at ${{ github.sha }} (run ${{ github.run_number }})." \
+              --target "${{ github.sha }}"
+            echo "MP4: https://github.com/${{ github.repository }}/releases/download/$tag/$f.mp4" >> "$GITHUB_STEP_SUMMARY"
+            echo "Sheet: https://github.com/${{ github.repository }}/releases/download/$tag/sheet.png" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Commit contact sheets back
+        if: steps.pick.outputs.films != ''
+        shell: bash
+        run: |
+          git config user.name "animation-render-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add films/*/out/sheet.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "contact sheets for: ${{ steps.pick.outputs.films }} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - uses: actions/upload-artifact@v4
+        if: steps.pick.outputs.films != ''
+        with:
+          name: films-${{ github.run_number }}
+          path: |
+            /tmp/render/*.mp4
+            films/*/out/sheet.png

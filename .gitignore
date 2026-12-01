@@ -1,0 +1,7 @@
+node_modules/
+scripts/node_modules/
+out/*.mp4
+films/*/out/*.mp4
+films/*/out/*.wav
+films/*/out/parts/
+.DS_Store
