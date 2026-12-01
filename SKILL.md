@@ -142,8 +142,8 @@ If nothing comes, give the user the run page https://github.com/weitanjun123/ani
 and ask them to paste the error. Usual causes: a script error in the page (then `window.FILM` and `seek`
 are never defined), or a `.js` path that is wrong.
 
-Faster test pass: the user can run it by hand at half size: Actions → Render film → Run workflow, with
-film `<slug>` and size `test`.
+Faster test pass: put an empty file named `test` in `films/<slug>/` and push: that film renders at half size
+(540 x 960). Delete the file and push again for the full-size render.
 
 ## 7. Check your own frames (do not skip)
 

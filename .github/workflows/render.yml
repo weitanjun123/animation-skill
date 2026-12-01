@@ -100,12 +100,16 @@ jobs:
             dir="../films/$f"
             mkdir -p "$dir/out"
             echo "::group::$f"
+            fsize="$size"
+            # A file named "test" in the film folder renders that film at half size (fast check pass).
+            if [ -f "$dir/test" ]; then fsize="--width 540 --height 960"; echo "test size (films/$f/test present)"; fi
+            size_for_film="$fsize"
             audio=""
             if [ -f "$dir/audio.html" ]; then
               node render.mjs audio "$dir/audio.html" --out "$dir/out/music.wav"
               audio="--audio $dir/out/music.wav"
             fi
-            node render.mjs video "$dir/film.html" $size $audio --out "/tmp/render/$f.mp4"
+            node render.mjs video "$dir/film.html" $size_for_film $audio --out "/tmp/render/$f.mp4"
             node sheet.mjs "/tmp/render/$f.mp4" --every 0.5 --out "$dir/out/sheet.png"
             rm -f "$dir/out/music.wav"
             echo "::endgroup::"
