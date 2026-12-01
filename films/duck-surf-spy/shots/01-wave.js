@@ -34,7 +34,7 @@ function camera(t) {
   const crest = ease(smooth(B(11), B(13), t)) * (1 - smooth(B(17.5), B(19), t));
   const fall = ease(smooth(B(18), B(21), t));
   const ax = lerp(lerp(360, 520, crest), 600, fall);
-  const ay = lerp(lerp(1080, 1060, crest), 1000, fall);
+  const ay = lerp(lerp(1080, 1060, crest), 1200, fall);
   const z = (1 + 0.012 * Math.sin(t * 0.8)) * (1 + 0.14 * crest) * (1 - 0.24 * fall);
   const ds = t - B(18);
   const shake = ds > 0 ? 22 * Math.exp(-5 * ds) : 0;

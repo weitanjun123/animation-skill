@@ -60,7 +60,7 @@ function draw(f) {
     ctx.restore();
   }
   // impact flash on the big hits
-  for (const hb of [0, 12, 18, 28]) {
+  for (const hb of [12, 18, 28]) {
     const d = t - B(hb);
     if (d >= 0 && d < 0.25) { ctx.fillStyle = hexA(hb === 18 ? C.red : C.goldHi, 0.22 * (1 - d / 0.25)); ctx.fillRect(0, 0, W, H); }
   }

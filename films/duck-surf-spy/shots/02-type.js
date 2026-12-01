@@ -4,8 +4,8 @@ const fmtDate = (d) => `${MONTH[+d.slice(5, 7)]} ${+d.slice(8, 10)}, ${d.slice(0
 
 function drawWaveType(ctx, t) {
   // hook
-  slam(ctx, t, B(0), B(4.6), 'RIDING THE', CX, 360, 130, C.white);
-  slam(ctx, t, B(1), B(4.6), 'SPY WAVE', CX, 545, 220, C.gold, { glow: C.gold });
+  slam(ctx, t, -0.15, B(4.6), 'RIDING THE', CX, 360, 130, C.white); // already landing on frame 0 (the thumbnail)
+  slam(ctx, t, B(1), B(4.6), 'SPY WAVE', CX, 565, 220, C.gold, { glow: C.gold });
 
   // live ticker: the real close of the day the board is on
   if (t > B(5) - 0.05 && t < B(11.6) + 0.3) {
@@ -18,9 +18,9 @@ function drawWaveType(ctx, t) {
   }
 
   // the crest
-  slam(ctx, t, B(12), B(17.6), 'THE TOP', CX, 350, 140, C.white);
-  slam(ctx, t, B(12.5), B(17.6), '$779.09', CX, 535, 220, C.gold, { glow: C.gold });
-  slam(ctx, t, B(13), B(17.6), 'OCT 6, 2026', CX, 610, 52, C.grey, { ui: true, weight: 600 });
+  slam(ctx, t, B(12), B(17.1), 'THE TOP', CX, 350, 140, C.white);
+  slam(ctx, t, B(12.5), B(17.1), '$779.09', CX, 535, 220, C.gold, { glow: C.gold });
+  slam(ctx, t, B(13), B(17.1), 'OCT 6, 2026', CX, 610, 52, C.grey, { ui: true, weight: 600 });
 
   // the wipeout
   slam(ctx, t, B(18), B(20.6), 'WIPEOUT', CX, 470, 270, C.red, { tilt: -0.25, glow: C.red });

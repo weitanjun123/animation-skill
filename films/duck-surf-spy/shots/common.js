@@ -49,7 +49,7 @@ function T(ctx, str, x, y, size, color, o = {}) {
 function slam(ctx, t, s, e, str, x, y, size, color, o = {}) {
   if (t < s - 0.02 || (e !== undefined && t > e + 0.3)) return;
   const k = spring(t, s, 10, 16);
-  const sc = 1 + 0.7 * (1 - k);
+  const sc = 1 + 0.4 * (1 - k);
   let a = clamp((t - s) / 0.07), dy = 0;
   if (e !== undefined && t > e) { const u = easeIn(clamp((t - e) / 0.3)); a *= 1 - u; dy = -140 * u; }
   ctx.save(); ctx.translate(x, y + dy); ctx.scale(sc, sc);
