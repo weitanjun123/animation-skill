@@ -108,6 +108,9 @@ jobs:
             if [ -f "$dir/audio.html" ]; then
               node render.mjs audio "$dir/audio.html" --out "$dir/out/music.wav"
               audio="--audio $dir/out/music.wav"
+            elif [ -f "$dir/song.mp3" ]; then
+              ffmpeg -y -hide_banner -loglevel error -i "$dir/song.mp3" -ar 44100 -ac 2 "$dir/out/music.wav"
+              audio="--audio $dir/out/music.wav"
             fi
             node render.mjs video "$dir/film.html" $size_for_film $audio --out "/tmp/render/$f.mp4"
             node sheet.mjs "/tmp/render/$f.mp4" --every 0.5 --out "$dir/out/sheet.png"
